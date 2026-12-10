@@ -1,0 +1,71 @@
+name: Device report
+description: Tell whether the tool worked on your phone, so that it can be added to the tested list
+title: "Device report: <phone model>"
+labels: ["device report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        "It worked" is as useful as "it did not". Please open one report per phone.
+
+        If an AI agent did the steps, you can paste the runbook's link and ask it to fill this in from what it saw.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      description: Model and maker, for example "Honor Magic 7".
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: From `adb shell getprop ro.build.version.release` and `adb shell getprop ro.build.version.sdk`.
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: System build
+      description: From `adb shell getprop ro.build.fingerprint` and `adb shell getprop ro.build.type`, for example "user".
+    validations:
+      required: true
+  - type: dropdown
+    id: bootloader
+    attributes:
+      label: Bootloader
+      options:
+        - Locked
+        - Unlocked
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: packages
+    attributes:
+      label: Packages you tried to remove
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - "Worked: RESULT: returnCode=1"
+        - "Refused by the phone: another returnCode or message"
+        - "Failed in another way"
+        - "Worked, but the phone misbehaved afterwards"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What `adb shell pm uninstall --user 0 <package>` answered, and what the tool printed. Copied as text, without serial numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: undo
+    attributes:
+      label: Did the undo work?
+      description: Did `adb shell pm install-existing --user 0 <package>` bring the app back? If you rebooted or took a system update since, did the app stay removed?

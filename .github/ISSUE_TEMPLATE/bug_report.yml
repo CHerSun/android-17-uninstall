@@ -1,0 +1,34 @@
+name: Bug report
+description: Something did not behave the way the README says it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time.
+
+        For "the phone refused my package" or "does this work on my phone", please use the **Device report** template instead. Both kinds of answer are wanted.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The output of the commands, copied as text. Please leave out serial numbers.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Phone and computer
+      description: The phone model with its Android version, and the computer's system (Windows, macOS or Linux). If an AI agent ran the steps, name it too.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the tool
+      description: The release you used, for example v0.1.0.
