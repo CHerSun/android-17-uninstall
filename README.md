@@ -143,6 +143,8 @@ The tool runs with the privileges of `adb shell`, so you should know where your 
    $ gh attestation verify uninstall-for-user.dex --repo CHerSun/android-17-uninstall
    ```
 
+   GitHub also lists every attestation the workflow has created on the repository's [Attestations](https://github.com/CHerSun/android-17-uninstall/attestations) page. Each names the workflow run and the tag it was built from.
+
 What you are trusting, and how to report a problem, is in [SECURITY.md](SECURITY.md).
 
 ## Tested on
