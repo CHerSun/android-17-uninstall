@@ -1,0 +1,6 @@
+# The dex is built and checksummed on Windows, macOS and Linux. Keep text files LF everywhere:
+# a bash script with CRLF line endings does not run, and a checkout must not change what is built.
+* text=auto eol=lf
+
+*.dex binary
+*.jar binary
