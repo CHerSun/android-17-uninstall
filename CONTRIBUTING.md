@@ -60,4 +60,10 @@ If you cannot test on a phone, open the pull request as a draft and say so. Do n
 
 The release workflow builds the dex, refuses it unless it matches the committed checksum, signs a provenance attestation, and publishes a GitHub release with `uninstall-for-user.dex` and `SHA256SUMS`. The release notes are the changelog section. Nothing is built or uploaded from a developer's machine.
 
+If the run fails after the tag exists, fix the cause on `main` and run the workflow again for that tag. Leave the tag where it is:
+
+```console
+$ gh workflow run release.yml --ref main -f tag=vx.y.z
+```
+
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
