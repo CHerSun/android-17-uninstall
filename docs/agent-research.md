@@ -68,7 +68,7 @@ These lists are what AOSP does at that commit. A maker's build can differ, and s
 
 | Tool | Used for | Pinned how |
 | --- | --- | --- |
-| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with JDK 21 and 25 on three systems and checks that the result is the same |
+| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with JDK 25 on Linux, macOS and Windows |
 | The R8 jar | Contains D8, which turns the class files into one dex | Version and SHA-256 are in `build.sh`, which downloads it and verifies it |
 | `app_process` | Runs the dex on the phone | Whatever the phone has |
 | `adb` | Pushes the dex and starts `app_process` | Whatever the computer has |
@@ -122,7 +122,7 @@ Starting from the candidate's Binder entry, list every check against the caller:
 
 1. For every hidden class the call touches, add a signature-only stub under `stubs/`: the same package, the same name, the same method signatures including `throws`, with empty bodies. Copy the signatures from the `.aidl` or `.java` file of the same Android version.
 2. Use them in `src/r1/uninst/Main.java`: get the service with `ServiceManager.getService("package")`, wrap it with `IPackageManager.Stub.asInterface(...)`, make the call, and wait for the callback.
-3. Build with `./build.sh --no-check`. The result is `build/uninstall-for-user.dex`.
+3. Build with `./build.sh`. The result is `build/uninstall-for-user.dex`.
 
 What was learned writing the stubs for this tool:
 
@@ -166,13 +166,11 @@ Remove it again, reboot the phone, and check that it is still gone.
 
 ### 9. Record what you learned
 
-- Run `./build.sh --pin` for the build you tested, and commit the new checksum together with the change it belongs to.
-- Add the phone to "Tested on" in `README.md`, add an entry to `CHANGELOG.md`, and update this file if the mechanism is not the one described here.
-- In the pull request, name the phone, the build, and the output you got.
+Update this file if the mechanism is not the one described here, and describe the test you ran in the pull request. A release is made by pushing a version tag; its notes come from the merged pull requests.
 
 ## Part 3: limits
 
-**What would make this stop working.** The service could start refusing the `shell` user for system apps. Then it is over for adb without root, and the honest answer is "not possible over adb". A maker's framework can also differ from AOSP, and `app_process` could stop being able to use non-public interfaces. In each case, report it, update the status in `README.md`, and stop there.
+**What would make this stop working.** The service could start refusing the `shell` user for system apps. Then it is over for adb without root, and the honest answer is "not possible over adb". A maker's framework can also differ from AOSP, and `app_process` could stop being able to use non-public interfaces. In each case, stop there and report it in an issue.
 
 **What this is not.** It stays inside what `adb shell` is already allowed to do. It is not a privilege escalation: when a permission check or SELinux says no, that is final. Do not move on to root, an unlocked bootloader, or exploits, and do not work on a phone whose owner did not ask for this.
 

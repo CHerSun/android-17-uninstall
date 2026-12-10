@@ -7,7 +7,7 @@ Everything comes from one project. Links you will use:
 | What | Link |
 | --- | --- |
 | The tool, latest release | `https://github.com/CHerSun/android-17-uninstall/releases/latest/download/uninstall-for-user.dex` |
-| Its checksum, latest release | `https://github.com/CHerSun/android-17-uninstall/releases/latest/download/SHA256SUMS` |
+| The latest release, as GitHub describes it | `https://api.github.com/repos/CHerSun/android-17-uninstall/releases/latest` |
 | Project page | `https://github.com/CHerSun/android-17-uninstall` |
 
 Commands are written for a POSIX shell: Linux, macOS, Git Bash on Windows. PowerShell equivalents are given where they differ.
@@ -68,38 +68,35 @@ Then run `adb version` again. On Windows the current shell may not see the new i
 
 ## Phase 3: download the tool and check it
 
-Use a new directory, so that nothing gets overwritten:
+Use a new directory, so that nothing gets overwritten. In PowerShell, `Invoke-WebRequest <url> -OutFile uninstall-for-user.dex` does the download.
 
 ```sh
 mkdir -p uninstall-for-user
 cd uninstall-for-user
 curl -fL -o uninstall-for-user.dex https://github.com/CHerSun/android-17-uninstall/releases/latest/download/uninstall-for-user.dex
-curl -fL -o SHA256SUMS https://github.com/CHerSun/android-17-uninstall/releases/latest/download/SHA256SUMS
-sha256sum -c SHA256SUMS        # must print: uninstall-for-user.dex: OK
 ```
 
-The same in PowerShell:
+Check that the file is genuine. If the GitHub CLI is installed, this confirms that it was built by the project's release workflow:
 
-```powershell
-New-Item -ItemType Directory uninstall-for-user; cd uninstall-for-user
-Invoke-WebRequest https://github.com/CHerSun/android-17-uninstall/releases/latest/download/uninstall-for-user.dex -OutFile uninstall-for-user.dex
-Invoke-WebRequest https://github.com/CHerSun/android-17-uninstall/releases/latest/download/SHA256SUMS -OutFile SHA256SUMS
-Get-Content SHA256SUMS                                # the expected checksum
-Get-FileHash uninstall-for-user.dex -Algorithm SHA256 # must show the same
+```sh
+gh attestation verify uninstall-for-user.dex --repo CHerSun/android-17-uninstall
 ```
 
-If the checksum differs, delete both files and stop. Do not use them and do not look for the tool somewhere else. If macOS has no `sha256sum`, use `shasum -a 256 -c SHA256SUMS`.
+Do not install the GitHub CLI just for this. Without it, compare the file's checksum with the one GitHub lists for the release asset. They have to match:
+
+```sh
+curl -fsSL https://api.github.com/repos/CHerSun/android-17-uninstall/releases/latest | grep '"digest"'
+sha256sum uninstall-for-user.dex        # macOS without sha256sum: shasum -a 256 uninstall-for-user.dex
+```
+
+In PowerShell, `Get-FileHash uninstall-for-user.dex -Algorithm SHA256` gives the file's checksum.
+
+If the checksums differ, delete the file and stop. Do not use it and do not look for the tool somewhere else.
 
 To tell the user which version this is:
 
 ```sh
 curl -fsSL https://api.github.com/repos/CHerSun/android-17-uninstall/releases/latest | grep '"tag_name"'
-```
-
-If the GitHub CLI is already installed, also check where the file was built. Do not install it just for this:
-
-```sh
-gh attestation verify uninstall-for-user.dex --repo CHerSun/android-17-uninstall
 ```
 
 ## Phase 4: prepare the phone
@@ -250,7 +247,7 @@ Finally tell the user:
 | `adb: more than one device/emulator` | Several devices are attached. Use `-s SERIAL`. |
 | The phone shows as `offline` or `unauthorized`, or not at all | See phase 4. |
 | `adb` cannot find the local file | Use the path as this shell sees it. On Git Bash that means `C:/...`, not `/c/...`, when `MSYS_NO_PATHCONV=1` is set. |
-| The tool does not start, or reports that the class `r1.uninst.Main` is missing | The dex did not arrive intact. Compare `adb shell sha256sum /data/local/tmp/uninstall-for-user.dex` with `SHA256SUMS`, then push it again. |
+| The tool does not start, or reports that the class `r1.uninst.Main` is missing | The dex did not arrive intact. Check it as in phase 3, then push it again. |
 | The output has `NoSuchMethodError`, `ClassNotFoundException`, or `ERROR:` with a `SecurityException` | This phone's Android differs from what the tool was built against. The tool does not work on this phone. Report it as described below. |
 | The phone misbehaves afterwards | A removed app was needed. Undo one package at a time with `adb shell pm install-existing --user 0 <package>`, starting with the most likely one, until the phone is fine. |
 

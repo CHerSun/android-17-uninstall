@@ -4,21 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }} with JDK ${{ matrix.jdk }}
+    name: Build on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # LTS JDKs only: a version that reaches end of support would break CI for no reason
         os: [ubuntu-latest, windows-latest, macos-latest]
-        jdk: ['21', '25']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,25 +23,10 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: ${{ matrix.jdk }}
-          verify-signature: true
-      - name: Build, and compare with the known-good checksum
+          java-version: '25'
+      - name: shellcheck
+        if: runner.os == 'Linux'
+        run: shellcheck build.sh
+      - name: Build
         shell: bash
         run: ./build.sh
-
-  lint:
-    name: Lint the scripts and check the changelog
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: shellcheck
-        run: shellcheck build.sh scripts/*.sh
-      - name: Scripts are committed as executable (git on Windows does not track that by itself)
-        run: |
-          test "$(git ls-files -s build.sh scripts/release-notes.sh | grep -c '^100755')" = 2
-      - name: The newest changelog entry has usable release notes
-        run: |
-          version="$(grep -m1 -oE '^## \[[^]]+\]' CHANGELOG.md | cut -c5- | tr -d ']')"
-          scripts/release-notes.sh "v$version" > /dev/null

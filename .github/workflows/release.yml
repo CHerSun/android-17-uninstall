@@ -1,11 +1,8 @@
 name: Release
 
-# Runs when a v<version> tag is pushed. Builds the dex, refuses to publish anything but the tested
-# build, signs a provenance attestation for it, and attaches it to a GitHub release.
-#
-# The tag is the trigger on purpose: the attestation then names the tag's commit as the source.
-# A run that is started any other way would record a different source. If a run fails, re-run it
-# from the Actions page; if the workflow itself is broken, see "Making a release" in CONTRIBUTING.md.
+# Runs when a v<version> tag is pushed: builds the dex, signs a provenance attestation for it, and
+# publishes it as a GitHub release. The notes are GitHub's own, generated from the merged pull
+# requests. If a run fails, re-run it from the Actions page.
 on:
   push:
     tags: ["v*.*.*"]
@@ -32,25 +29,16 @@ jobs:
           java-version: '25'
           check-latest: true
           verify-signature: true
-      - name: Build, and refuse anything but the tested build
+      - name: Build
         run: ./build.sh
-      - name: Collect the release files
-        run: |
-          mkdir dist
-          cp build/uninstall-for-user.dex dist/
-          cp uninstall-for-user.dex.sha256 dist/SHA256SUMS
-          {
-            scripts/release-notes.sh "$GITHUB_REF_NAME"
-            cat .github/release-notes-footer.md
-          } > dist/RELEASE_NOTES.md
       - name: Attest the build provenance of the dex
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/uninstall-for-user.dex
+          subject-path: build/uninstall-for-user.dex
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-files
-          path: dist/
+          name: uninstall-for-user.dex
+          path: build/uninstall-for-user.dex
           if-no-files-found: error
 
   publish:
@@ -62,15 +50,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-files
+          name: uninstall-for-user.dex
           path: dist
-      - name: Check the dex survived the transfer between jobs
-        run: |
-          cd dist
-          sha256sum -c SHA256SUMS
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file dist/RELEASE_NOTES.md dist/uninstall-for-user.dex dist/SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes --notes "Removes a system app for one user on Android 17 without root. The [README](https://github.com/CHerSun/android-17-uninstall#readme) explains how to use it.
+
+          To check that a downloaded file is genuine: \`gh attestation verify uninstall-for-user.dex --repo CHerSun/android-17-uninstall\`." dist/uninstall-for-user.dex

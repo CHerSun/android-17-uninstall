@@ -1,13 +1,7 @@
 name: Bug report
-description: Something did not behave the way the README says it should
+description: Something did not work the way the README says it should
 labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for taking the time.
-
-        For "the phone refused my package" or "does this work on my phone", please use the **Device report** template instead. Both kinds of answer are wanted.
   - type: textarea
     id: what-happened
     attributes:
@@ -20,15 +14,13 @@ body:
     attributes:
       label: Output
       description: The output of the commands, copied as text. Please leave out serial numbers.
-  - type: textarea
+  - type: input
     id: setup
     attributes:
-      label: Phone and computer
-      description: The phone model with its Android version, and the computer's system (Windows, macOS or Linux). If an AI agent ran the steps, name it too.
-    validations:
-      required: true
+      label: Phone and Android version
+      description: Only if the problem is about the phone, for example "Pixel 9, Android 17". Leave it empty if you would rather not say.
   - type: input
     id: version
     attributes:
       label: Version of the tool
-      description: The release you used, for example v0.1.0.
+      description: The release you used, for example v0.1.0. "Latest" is fine too.
