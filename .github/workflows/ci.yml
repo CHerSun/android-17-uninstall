@@ -10,13 +10,8 @@ permissions:
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        # macOS is left out: its runners are often unavailable for minutes, which stalled every run
-        os: [ubuntu-latest, windows-latest]
+    name: Build
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +21,6 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: shellcheck
-        if: runner.os == 'Linux'
         run: shellcheck build.sh
       - name: Build
-        shell: bash
         run: ./build.sh

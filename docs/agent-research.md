@@ -68,7 +68,7 @@ These lists are what AOSP does at that commit. A maker's build can differ, and s
 
 | Tool | Used for | Pinned how |
 | --- | --- | --- |
-| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with JDK 25 on Linux and Windows |
+| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with JDK 25 |
 | The R8 jar | Contains D8, which turns the class files into one dex | Version and SHA-256 are in `build.sh`, which downloads it and verifies it |
 | `app_process` | Runs the dex on the phone | Whatever the phone has |
 | `adb` | Pushes the dex and starts `app_process` | Whatever the computer has |
