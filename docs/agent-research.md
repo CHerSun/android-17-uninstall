@@ -60,7 +60,7 @@ The same method does refuse some things, and those refusals are real protections
 | A package with uninstall blocked for the user | `-4` | line 866 |
 | Failure in a child profile that follows the user | `-8` | line 903 |
 
-Further down, in [`deleteInstalledPackageLIF`](https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/services/core/java/com/android/server/pm/DeletePackageHelper.java#389), a system app that holds `CONTROL_KEYGUARD` is never deleted, and [`deletePackageX`](https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/services/core/java/com/android/server/pm/DeletePackageHelper.java#122) refuses a package that does not exist (`-1`) and one that hosts a shared library in use (`-6`).
+Further down, in [`deletePackageLIF`](https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/services/core/java/com/android/server/pm/DeletePackageHelper.java#389), a system app that holds `CONTROL_KEYGUARD` is never deleted, and [`deletePackageX`](https://android.googlesource.com/platform/frameworks/base/+/94b4c163b7dfe5ce3607f7bb8456f9573f7de57d/services/core/java/com/android/server/pm/DeletePackageHelper.java#122) refuses a package that does not exist (`-1`) and one that hosts a shared library in use (`-6`).
 
 These lists are what AOSP does at that commit. A maker's build can differ, and so can the next Android version.
 
@@ -68,7 +68,7 @@ These lists are what AOSP does at that commit. A maker's build can differ, and s
 
 | Tool | Used for | Pinned how |
 | --- | --- | --- |
-| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with several JDKs and checks that the result is the same |
+| A JDK | `javac --release 8` compiles `stubs/` and then `src/` into class files | Not pinned. CI builds with JDK 21 and 25 on three systems and checks that the result is the same |
 | The R8 jar | Contains D8, which turns the class files into one dex | Version and SHA-256 are in `build.sh`, which downloads it and verifies it |
 | `app_process` | Runs the dex on the phone | Whatever the phone has |
 | `adb` | Pushes the dex and starts `app_process` | Whatever the computer has |

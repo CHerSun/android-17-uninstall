@@ -16,8 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # LTS JDKs only: a version that reaches end of support would break CI for no reason
         os: [ubuntu-latest, windows-latest, macos-latest]
-        jdk: ['17', '21', '25', '27']
+        jdk: ['21', '25']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

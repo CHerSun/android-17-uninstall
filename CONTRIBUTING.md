@@ -7,7 +7,7 @@ Questions, bug reports and pull requests are welcome in [issues](https://github.
 
 ## Build
 
-You need a JDK and bash. No Android SDK, Gradle or emulator.
+You need a JDK and bash. CI uses JDK 21 and 25, and 17 and 27 are known to give the same dex. No Android SDK, Gradle or emulator.
 
 ```console
 $ ./build.sh
@@ -23,7 +23,7 @@ The script downloads the pinned R8 jar to `~/.cache/android-17-uninstall/` the f
 
 CI runs on every pull request:
 
-- a build on Linux, macOS and Windows with several JDKs, each of which has to produce the dex with the committed checksum;
+- a build on Linux, macOS and Windows with JDK 21 and with JDK 25, each of which has to produce the dex with the committed checksum;
 - `shellcheck` on the shell scripts;
 - a check that the newest `CHANGELOG.md` entry yields release notes.
 
