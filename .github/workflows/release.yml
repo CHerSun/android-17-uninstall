@@ -3,23 +3,15 @@ name: Release
 # Runs when a v<version> tag is pushed. Builds the dex, refuses to publish anything but the tested
 # build, signs a provenance attestation for it, and attaches it to a GitHub release.
 #
-# If a run fails after the tag exists, fix the cause and run this workflow again for that tag
-# (gh workflow run release.yml --ref main -f tag=vx.y.z) instead of moving the tag.
+# The tag is the trigger on purpose: the attestation then names the tag's commit as the source.
+# A run that is started any other way would record a different source. If a run fails, re-run it
+# from the Actions page; if the workflow itself is broken, see "Making a release" in CONTRIBUTING.md.
 on:
   push:
     tags: ["v*.*.*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: An existing version tag to build and publish
-        required: true
-        type: string
 
 permissions:
   contents: read
-
-env:
-  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -33,7 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -49,7 +40,7 @@ jobs:
           cp build/uninstall-for-user.dex dist/
           cp uninstall-for-user.dex.sha256 dist/SHA256SUMS
           {
-            scripts/release-notes.sh "$TAG"
+            scripts/release-notes.sh "$GITHUB_REF_NAME"
             cat .github/release-notes-footer.md
           } > dist/RELEASE_NOTES.md
       - name: Attest the build provenance of the dex
@@ -80,5 +71,6 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file dist/RELEASE_NOTES.md dist/uninstall-for-user.dex dist/SHA256SUMS

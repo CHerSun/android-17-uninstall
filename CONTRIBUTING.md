@@ -60,10 +60,15 @@ If you cannot test on a phone, open the pull request as a draft and say so. Do n
 
 The release workflow builds the dex, refuses it unless it matches the committed checksum, signs a provenance attestation, and publishes a GitHub release with `uninstall-for-user.dex` and `SHA256SUMS`. The release notes are the changelog section. Nothing is built or uploaded from a developer's machine.
 
-If the run fails after the tag exists, fix the cause on `main` and run the workflow again for that tag. Leave the tag where it is:
+The release is started by pushing the tag, and that matters: the provenance attestation records the tag and its commit as the source of the file. Do not publish by hand from a developer's machine, and do not start the workflow in another way for a tag.
+
+If a run fails for a passing reason, re-run it from the Actions page or with `gh run rerun <run id> --failed`. If the workflow itself is broken, fix it on `main`. As long as no release was published, the tag can be replaced, so that the release is built from a commit whose workflow works:
 
 ```console
-$ gh workflow run release.yml --ref main -f tag=vx.y.z
+$ git push origin :refs/tags/vx.y.z
+$ git tag -d vx.y.z
+$ git tag -a vx.y.z -m "vx.y.z"
+$ git push origin vx.y.z
 ```
 
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
